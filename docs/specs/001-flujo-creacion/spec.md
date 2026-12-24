@@ -1,6 +1,6 @@
 # SPEC-001: Flujo de creación de publicación
 
-- **Estado:** Aprobada
+- **Estado:** En implementación
 - **Fecha:** 2026-11-27
 - **Módulo:** Creación de contenido
 - **Relacionada con:** D-003, D-004, D-006, D-007, D-008, D-009, D-012, D-013, D-014, D-016, D-017, D-019, D-020, D-026, P-001, P-002, P-004, P-005, P-007, P-012

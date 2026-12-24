@@ -26,6 +26,6 @@ docs/specs/NNN-slug/
 
 | ID | Carpeta | Título | Estado |
 |---|---|---|---|
-| SPEC-001 | 001-flujo-creacion | Flujo de creación de publicación | Aprobada |
+| SPEC-001 | 001-flujo-creacion | Flujo de creación de publicación | En implementación |
 
 Plantillas: `skills/spec-generator/spec-template.md`, `skills/spec-generator/technical-plan-template.md` y `skills/spec-generator/tasks-template.md`.

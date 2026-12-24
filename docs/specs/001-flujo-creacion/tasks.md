@@ -1,6 +1,6 @@
 # Tareas: SPEC-001 Flujo de creación de publicación
 
-- **Estado:** Plan aprobado
+- **Estado:** En implementación
 - **Plan:** `docs/specs/001-flujo-creacion/plan.md`
 - **Aprobación de tareas:** aprobada por el usuario (2026-11-27)
 
@@ -18,15 +18,15 @@
 |---|---|---|---|---|---|---|---|
 | T-001 | Crear estructura de proyecto backend FastAPI (carpetas, pyproject.toml, settings, .env.example) | Infra | — | Sí (implementer) | backend/** | Proyecto arranca con uvicorn y `/health` responde 200 | Completada |
 | T-002 | Crear estructura de proyecto móvil Expo (app, screens, api client) | Infra | — | Sí (implementer) | mobile/** | App compila y ejecuta en emulador | Completada |
-| T-003 | Configurar conexión async a PostgreSQL/Supabase (engine, session, settings) | REQ-001 | T-001 | Sí (implementer) | backend/app/db/** | Conexión exitosa a BD de prueba | Pendiente |
-| T-004 | Migración: tablas `workspaces`, `users`, `workspace_members` | Multi-tenancy | T-003 | Sí (implementer) | backend/migrations/** | Migración aplica sin error | Pendiente |
-| T-005 | Migración: tablas `creation_sessions`, `session_temp_files`, `creation_inputs`, `styles` | REQ-001..REQ-010 | T-004 | Sí (implementer) | backend/migrations/** | Migración aplica sin error | Pendiente |
-| T-006 | Migración: tablas `generation_jobs`, `generation_results`, `saved_results`, `editable_projects`, `publication_intents`, `library_assets` | REQ-014..REQ-022 | T-005 | Sí (implementer) | backend/migrations/** | Migración aplica sin error | Pendiente |
-| T-007 | Implementar RLS policies en todas las tablas tenant-scoped + `FORCE RLS` | Aislamiento | T-004, T-005, T-006 | Sí (implementer) con revisión code-reviewer | backend/migrations/** | Policies aplicadas; test de aislamiento pasa | Pendiente |
-| T-008 | Middleware FastAPI: establecer `app.current_workspace_id` por request tras validar membresía | Multi-tenancy | T-003, T-004 | Sí (implementer) | backend/app/middleware/** | Workspace context disponible en handlers | Pendiente |
-| T-009 | Autenticación JWT (integración con Supabase Auth o propio) | Seguridad | T-001 | Sí (implementer) | backend/app/auth/** | Endpoints protegidos rechazan sin token | Pendiente |
-| T-010 | Autorización: permisos por rol (generate, approve, history) en workspace | REQ-001, §7 | T-004, T-009 | Sí (implementer) | backend/app/auth/** | Tests de permisos pasan | Pendiente |
-| T-011 | `StorageService` para R2 (presign upload/download, delete, public url) | REQ-002, REQ-003 | T-001 | Sí (implementer) | backend/app/services/storage.py | Operaciones contra R2 de prueba exitosas | Pendiente |
+| T-003 | Configurar conexión async a PostgreSQL/Supabase (engine, session, settings) | REQ-001 | T-001 | Sí (implementer) | backend/app/db/** | Conexión exitosa a BD de prueba | Completada |
+| T-004 | Migración: tablas `workspaces`, `users`, `workspace_members` | Multi-tenancy | T-003 | Sí (implementer) | backend/migrations/** | Migración aplica sin error | Completada |
+| T-005 | Migración: tablas `creation_sessions`, `session_temp_files`, `creation_inputs`, `styles` | REQ-001..REQ-010 | T-004 | Sí (implementer) | backend/migrations/** | Migración aplica sin error | Completada |
+| T-006 | Migración: tablas `generation_jobs`, `generation_results`, `saved_results`, `editable_projects`, `publication_intents`, `library_assets` | REQ-014..REQ-022 | T-005 | Sí (implementer) | backend/migrations/**, backend/app/models/** | Migración aplica sin error | Completada |
+| T-007 | Implementar RLS policies en todas las tablas tenant-scoped + `FORCE RLS` | Aislamiento | T-004, T-005, T-006 | Sí (implementer) con revisión code-reviewer | backend/migrations/** | Policies aplicadas; test de aislamiento pasa | Completada |
+| T-008 | Middleware FastAPI: establecer `app.current_workspace_id` por request tras validar membresía | Multi-tenancy | T-003, T-004 | Sí (implementer) | backend/app/middleware/** | Workspace context disponible en handlers | Completada |
+| T-009 | Autenticación JWT (integración con Supabase Auth o propio) | Seguridad | T-001 | Sí (implementer) | backend/app/auth/** | Endpoints protegidos rechazan sin token | Completada |
+| T-010 | Autorización: permisos por rol (generate, approve, history) en workspace | REQ-001, §7 | T-004, T-009 | Sí (implementer) | backend/app/auth/** | Tests de permisos pasan | Completada |
+| T-011 | `StorageService` para R2 (presign upload/download, delete, public url) | REQ-002, REQ-003 | T-001 | Sí (implementer) | backend/app/services/storage.py | Operaciones contra R2 de prueba exitosas | Completada |
 | T-012 | Lifecycle policy en bucket R2 para temporales (7 días) | REQ-024, CA-009 | T-011 | No (configuración de infra, requiere credenciales) | Cloudflare R2 (config) | Policy visible en consola; CA-009 verificable parcialmente con tests unitarios del policy (mock) | Pendiente (bloqueada por credenciales) |
 | T-013 | Endpoints de sesión de creación (POST/GET/close) | REQ-001, REQ-003 | T-005, T-008, T-010 | Sí (implementer) | backend/app/api/sessions.py | Tests API pasan | Pendiente |
 | T-014 | Endpoints de archivos temporales (presign, confirm, list, delete) | REQ-002, REQ-003 | T-011, T-013 | Sí (implementer) | backend/app/api/temp_files.py | Tests API pasan | Pendiente |

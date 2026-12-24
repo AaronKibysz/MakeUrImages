@@ -1,4 +1,4 @@
-﻿# tasks.md
+# tasks.md
 
 Seguimiento macro del proyecto. Las tareas de desarrollo de cada funcionalidad viven en `docs/specs/<spec>/tasks.md`.
 
@@ -43,6 +43,17 @@ Seguimiento macro del proyecto. Las tareas de desarrollo de cada funcionalidad v
 - [x] Aprobación del plan técnico por el usuario (2026-11-27).
 - [x] Implementación iniciada. T-001 (estructura backend FastAPI) completada y verificada (code-reviewer + tester).
 - [x] T-002 (estructura móvil Expo) completada y verificada (code-reviewer + tester).
+- [x] Lote 1 completado: T-003 (conexión async DB), T-009 (auth JWT), T-011 (StorageService R2). Verificados con code-reviewer (12 hallazgos corregidos) y tester (28 tests pasan).
+- [x] T-004 completada: migración workspaces/users/workspace_members (type, owner_user_id, índices). Code-reviewer: 6 hallazgos corregidos.
+- [x] Lote (T-008, T-005, T-010) completado: middleware workspace context, migración 0002 (sessions/inputs/styles), autorización por rol. Code-reviewer: 9 hallazgos corregidos (fail-open→fail-closed, RLS propagation, db=None fail-closed, file_key non-nullable). Suite: 60 passed, 1 skipped.
+- [x] T-006 completada: migración 0003 (6 tablas jobs/results/saved/projects/intents/library_assets con campos del plan). Code-reviewer: hallazgos corregidos (down_revision, status enum, user_id, text_factual, r2_key). Suite: 71 passed, 1 skipped.
+- [x] T-007 completada: RLS + FORCE RLS en 11 tablas tenant-scoped (policies tenant_isolation, current_setting con missing_ok). Code-reviewer: 6 hallazgos corregidos. Suite: 71 passed, 3 skipped.
 - [x] Autorización persistente de permisos actualizada: sk → llow en opencode.jsonc y agentes; prohibiciones duras (deny) se mantienen.
+
+- [x] Análisis del estado del proyecto (2026-12-24). Corrección de `MEMORY.md` y registro de sesiones.
+- [x] Suite del backend en verde: 76 passed (2026-12-24).
+- [x] Verificación formal de T-003 por tester (2026-12-24): Verificada contra PostgreSQL local (8/8 tests de DB). Supabase no verificado. Huecos de test pendientes: ver `MEMORY.md`.
+- [ ] T-012: lifecycle policy en R2. **Bloqueada por credenciales de Cloudflare.**
+- [ ] Siguiente: T-013 (endpoints de sesión de creación). Tareas sin bloqueo: T-013, T-018, T-020 (stub), T-022 (interfaz), T-052.
 
 Las especificaciones de desarrollo se crean una por una, con aprobación previa. Ver `docs/specs/README.md`.

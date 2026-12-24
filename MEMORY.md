@@ -1,4 +1,4 @@
-﻿# MEMORY.md
+# MEMORY.md
 
 Memoria persistente del proyecto. Se actualiza cuando cambia una decisión, un estado o el foco de trabajo. Lo que aquí figura como "Confirmado" solo cambia con aprobación explícita del usuario.
 
@@ -6,8 +6,12 @@ Memoria persistente del proyecto. Se actualiza cuando cambia una decisión, un e
 
 - **Fase:** 1 (primera especificación funcional).
 - **Etapa completada:** definición funcional (aprobada por el usuario); SPEC-001 aprobada; plan técnico aprobado; 52 tareas listas.
-- **Etapa en curso:** Implementación de SPEC-001. T-001 (estructura backend FastAPI) y T-002 (estructura móvil Expo) completadas y verificadas. Siguiente: T-003 (conexión async a PostgreSQL/Supabase).
-- **Próximo paso:** Implementar T-003 a T-011 (fundación, auth, storage) respetando dependencias. Resolver decisiones bloqueantes cuando aparezcan (cache/cola, P-004, P-001/P-002, P-012).
+- **Etapa en curso:** Implementación de SPEC-001. Completadas T-001 a T-011 (11 de 52). T-012 bloqueada por credenciales de Cloudflare R2. Pendientes T-013 a T-052.
+- **Verificación:** suite del backend en verde (76 passed, 2026-12-24). T-003 verificada por tester contra PostgreSQL local (no contra Supabase).
+- **Huecos de pruebas (T-003, pendientes):** sin tests de `_build_connection` (driver, sslmode, SSL por host Supabase); `DATABASE_URL` vacío debe fallar; UUID inválido en `set_current_workspace` debe lanzar `ValueError`; `get_db` sin tests de rollback ni de ContextVar. `tests/unit/test_jwt.py` y `test_permissions.py` no se colectan desde la raíz del repositorio (rutas relativas a `backend/`). `test_storage.py` y `test_health.py` fijan `DATABASE_URL` a `user:pass` con `setdefault`, lo que puede ocultar la BD real.
+- **Higiene de credenciales:** `conftest.py` y tests de API/integración usan `makeurimages:makeurimages` en localhost:5433 como valor por defecto de desarrollo. No son credenciales reales, pero quedan en el repositorio. Pendiente de decisión del usuario.
+- **Próximo paso:** T-013 (endpoints de sesión de creación). Tareas listas sin bloqueo: T-013, T-018, T-020 (stub), T-022 (interfaz y mock), T-052.
+- **Bloqueos:** P-012 (proveedor de IA, pospuesto por el usuario) bloquea la generación real (T-022 concreta, T-024, T-025). P-001/P-002, P-004, P-007 y la decisión de cola/cache bloquean tareas puntuales.
 
 ## Decisiones confirmadas
 
@@ -86,8 +90,8 @@ Lista completa en `docs/decisions/README.md`.
 - **Sesión 3:** propuesta de configuración de OpenCode v2.3.2 (`docs/agent-context/opencode-proposal.md`), verificada contra la documentación oficial. Corregido el frontmatter de `skills/spec-generator/SKILL.md`, necesario para que OpenCode la anuncie. Configuración global leída y sin cambios. Nada aplicado.
 
 - **Sesiones 1 a 3:** fecha no registrada.
-- **Sesión 5 (2026-11-27):** aprobados los seis puntos de §13 de la propuesta. Aplicados a `AGENTS.md` (archivos protegidos, consentimiento, límite de reintentos, delegación, resúmenes) y a `docs/constitution.md` (§8 prohibiciones duras, puntos 25 y 26). Configuración de OpenCode sin aplicar.
 - **Sesión 4 (2026-11-27):** revisión de prompts de Claude Code y revisión complementaria de `consolidate-memory`, `steward` y `auto-mode-classifier`. Ajustes aprobados incorporados a la propuesta (§12).
+- **Sesión 5 (2026-11-27):** aprobados los seis puntos de §13 de la propuesta. Aplicados a `AGENTS.md` (archivos protegidos, consentimiento, límite de reintentos, delegación, resúmenes) y a `docs/constitution.md` (§8 prohibiciones duras, puntos 25 y 26). Configuración de OpenCode sin aplicar.
 - **Sesión 6 (2026-11-27):** configuración de OpenCode aplicada. Creados `opencode.jsonc`, `.opencode/agents/spec-reviewer.md`, `.opencode/agents/docs-researcher.md`, `skills/agent-research/SKILL.md`. Aplicados §12.1 a §12.4. §12.5 aplicado con ajuste adicional: `MEMORY.md` y `tasks.md` editables por `build`. Fase 0 cerrada.
 - **Sesión 7 (2026-11-27):** agregada regla de autonomía operativa (AGENTS.md §3.3).
 - **Sesión 8 (2026-11-27):** ampliados los subagentes de tareas: task-researcher, planner, implementer, code-reviewer, tester, documenter. Agregados a opencode.jsonc y creados en .opencode/agents/. Total: 8 subagentes.
@@ -106,6 +110,7 @@ Lista completa en `docs/decisions/README.md`.
 - **Sesión 21 (2026-11-27):** Plan y tareas de SPEC-001 revisados con spec-reviewer (10 hallazgos). Correcciones aplicadas.
 - **Sesión 22 (2026-11-27):** Plan técnico de SPEC-001 aprobado por el usuario. 52 tareas listas. Listo para implementación.
 - **Sesión 23 (2026-11-27):** Autorización persistente actualizada: todas las solicitudes de permiso se aceptan automáticamente. `ask` → `allow` en opencode.jsonc y agentes. Prohibiciones duras (`deny`) se mantienen.
+- **Sesión 24 (2026-12-24):** análisis del estado del proyecto. Corregido este documento: estado real (T-001 a T-011 completadas, no "siguiente T-004"), registro de sesiones reordenado. Revisado `.gitignore` y `backend/.env.example` (solo marcadores, sin credenciales). Verificación de T-003 lanzada al subagente tester. Commit inicial del trabajo acumulado autorizado por el usuario (sin push).
 
 ## Pendientes de la configuración de OpenCode
 
