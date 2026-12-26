@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     AI_PROVIDER: str = "mock"
     AI_API_KEY: str = ""
 
+    # Vida maxima de una sesion de creacion (hipotesis del plan: 7 dias para temporales).
+    CREATION_SESSION_TTL_HOURS: int = 168
+
     REDIS_URL: str = "redis://localhost:6379/0"
 
     @field_validator("DATABASE_URL")

@@ -6,11 +6,21 @@ Memoria persistente del proyecto. Se actualiza cuando cambia una decisión, un e
 
 - **Fase:** 1 (primera especificación funcional).
 - **Etapa completada:** definición funcional (aprobada por el usuario); SPEC-001 aprobada; plan técnico aprobado; 52 tareas listas.
-- **Etapa en curso:** Implementación de SPEC-001. Completadas T-001 a T-011 (11 de 52). T-012 bloqueada por credenciales de Cloudflare R2. Pendientes T-013 a T-052.
+- **Etapa en curso:** Implementación de SPEC-001. Completadas T-001 a T-011 y T-013 (12 de 52). T-012 bloqueada por credenciales de Cloudflare R2. Pendientes T-014 a T-052 (salvo T-012 y T-013 ya tratadas).
+- **Reservas de T-013 (decisiones pendientes del usuario):**
+  1. Header `X-Workspace-Id` obligatorio en GET y close (sin él responde 404). El plan no lo especifica.
+  2. TTL de sesión: 168 horas (7 días), `CREATION_SESSION_TTL_HOURS`. Hipótesis del plan, no aplicada por ningún proceso todavía.
+  3. CA-010 (miembro sin permiso de generar) no es alcanzable: owner, admin y user tienen `generate`. Requiere decisión de diseño sobre roles o permisos.
+  4. Prefijo de rutas sin `/api/v1`, como el resto del backend. Confirmar.
+  5. Un no miembro recibe 403 (middleware) y no 404 como indica la tabla del plan §6.
+  6. GET devuelve solo la sesión; el plan pide también inputs y archivos temporales (llegan con T-014 y T-016).
+  7. Close no borra en R2 (`deleted_files=0`). CA-003 queda pendiente de T-015.
+- **Hallazgos de revisión sin resolver:** `aiosqlite` se usa en tests pero no está en `pyproject.toml` (dependencia nueva, requiere aprobación). `tests/api/test_protected_endpoints.py` manipula `sys.modules["app.auth"]`. Comentario de `api/sessions.py` sobre el origen del 404 es impreciso. Pruebas de ordenamiento del middleware con mocks no detectan el orden; el caso no miembro con BD real sí.
+- **Entorno:** el `python` del PATH no tiene las dependencias del proyecto. Las pruebas se ejecutaron con el venv temporal `%LOCALAPPDATA%\Temp\opencode\mui-venv`.
 - **Verificación:** suite del backend en verde (76 passed, 2026-12-24). T-003 verificada por tester contra PostgreSQL local (no contra Supabase).
 - **Huecos de pruebas (T-003, pendientes):** sin tests de `_build_connection` (driver, sslmode, SSL por host Supabase); `DATABASE_URL` vacío debe fallar; UUID inválido en `set_current_workspace` debe lanzar `ValueError`; `get_db` sin tests de rollback ni de ContextVar. `tests/unit/test_jwt.py` y `test_permissions.py` no se colectan desde la raíz del repositorio (rutas relativas a `backend/`). `test_storage.py` y `test_health.py` fijan `DATABASE_URL` a `user:pass` con `setdefault`, lo que puede ocultar la BD real.
 - **Higiene de credenciales:** `conftest.py` y tests de API/integración usan `makeurimages:makeurimages` en localhost:5433 como valor por defecto de desarrollo. No son credenciales reales, pero quedan en el repositorio. Pendiente de decisión del usuario.
-- **Próximo paso:** T-013 (endpoints de sesión de creación). Tareas listas sin bloqueo: T-013, T-018, T-020 (stub), T-022 (interfaz y mock), T-052.
+- **Próximo paso:** T-014 (endpoints de archivos temporales). Tareas listas sin bloqueo: T-018, T-020 (stub), T-022 (interfaz y mock), T-052.
 - **Bloqueos:** P-012 (proveedor de IA, pospuesto por el usuario) bloquea la generación real (T-022 concreta, T-024, T-025). P-001/P-002, P-004, P-007 y la decisión de cola/cache bloquean tareas puntuales.
 
 ## Decisiones confirmadas
@@ -111,6 +121,7 @@ Lista completa en `docs/decisions/README.md`.
 - **Sesión 22 (2026-11-27):** Plan técnico de SPEC-001 aprobado por el usuario. 52 tareas listas. Listo para implementación.
 - **Sesión 23 (2026-11-27):** Autorización persistente actualizada: todas las solicitudes de permiso se aceptan automáticamente. `ask` → `allow` en opencode.jsonc y agentes. Prohibiciones duras (`deny`) se mantienen.
 - **Sesión 24 (2026-12-24):** análisis del estado del proyecto. Corregido este documento: estado real (T-001 a T-011 completadas, no "siguiente T-004"), registro de sesiones reordenado. Revisado `.gitignore` y `backend/.env.example` (solo marcadores, sin credenciales). Verificación de T-003 lanzada al subagente tester. Commit inicial del trabajo acumulado autorizado por el usuario (sin push).
+- **Sesión 25 (2026-12-25):** T-013 implementada por implementer y revisada por code-reviewer (aprobada con cambios) y tester (parcial, CA-010 sin cubrir). Corregido el middleware de T-008: el contexto RLS se fija antes de comprobar membresía; UUID inválido y header/ruta distintos responden 403. Ajustados los tests de T-008 a UUIDs válidos (tenían IDs no UUID que ocultaban la comprobación de membresía). Suite: 87 passed. Pendiente de commit y de decisiones de la sección de reservas de T-013.
 
 ## Pendientes de la configuración de OpenCode
 

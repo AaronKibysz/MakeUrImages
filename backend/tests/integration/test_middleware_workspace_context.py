@@ -13,6 +13,9 @@ from fastapi.testclient import TestClient
 
 import app.middleware.workspace_context as mw
 
+WS_1 = "11111111-1111-1111-1111-111111111111"
+WS_H = "22222222-2222-2222-2222-222222222222"
+
 
 def _make_app():
     app = FastAPI()
@@ -38,7 +41,7 @@ def _make_app():
 
 def _patch(monkeypatch, member_exists=True, db_raises=False, token_payload=None):
     if token_payload is None:
-        token_payload = {"sub": "user-1", "workspace_id": "ws-1"}
+        token_payload = {"sub": "user-1", "workspace_id": WS_1}
 
     def decode_token(token):
         return dict(token_payload)
@@ -85,7 +88,7 @@ def test_missing_token_with_workspace_returns_401(monkeypatch):
     monkeypatch.setattr(mw, "decode_token", lambda t: None, raising=False)
     app = _make_app()
     client = TestClient(app)
-    resp = client.get("/workspaces/ws-1/items")
+    resp = client.get(f"/workspaces/{WS_1}/items")
     assert resp.status_code == 401
 
 
@@ -94,7 +97,7 @@ def test_non_member_returns_403(monkeypatch):
     app = _make_app()
     client = TestClient(app)
     resp = client.get(
-        "/workspaces/ws-1/items",
+        f"/workspaces/{WS_1}/items",
         headers={"Authorization": "Bearer faketoken"},
     )
     assert resp.status_code == 403
@@ -105,12 +108,12 @@ def test_member_sets_state(monkeypatch):
     app = _make_app()
     client = TestClient(app)
     resp = client.get(
-        "/workspaces/ws-1/items",
+        f"/workspaces/{WS_1}/items",
         headers={"Authorization": "Bearer faketoken"},
     )
     assert resp.status_code == 200
     data = resp.json()
-    assert data["workspace_id"] == "ws-1"
+    assert data["workspace_id"] == WS_1
 
 
 def test_db_unavailable_returns_503(monkeypatch):
@@ -118,7 +121,7 @@ def test_db_unavailable_returns_503(monkeypatch):
     app = _make_app()
     client = TestClient(app)
     resp = client.get(
-        "/workspaces/ws-1/items",
+        f"/workspaces/{WS_1}/items",
         headers={"Authorization": "Bearer faketoken"},
     )
     assert resp.status_code == 503
@@ -130,7 +133,7 @@ def test_header_workspace_id(monkeypatch):
     client = TestClient(app)
     resp = client.get(
         "/items",
-        headers={"Authorization": "Bearer faketoken", "X-Workspace-Id": "ws-h"},
+        headers={"Authorization": "Bearer faketoken", "X-Workspace-Id": WS_H},
     )
     assert resp.status_code == 200
-    assert resp.json()["workspace_id"] == "ws-h"
+    assert resp.json()["workspace_id"] == WS_H

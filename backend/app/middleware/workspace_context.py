@@ -139,6 +139,24 @@ def _extract_workspace_id(request: Request, payload: Optional[dict]) -> Optional
     return None
 
 
+def _workspace_from_path(request: Request) -> Optional[str]:
+    from urllib.parse import unquote
+
+    for pattern in (r"/workspaces/([^/]+)", r"/ws/([^/]+)"):
+        match = re.search(pattern, request.url.path)
+        if match:
+            return unquote(match.group(1))
+    return None
+
+
+def _is_uuid(value: object) -> bool:
+    try:
+        uuid.UUID(str(value))
+    except (ValueError, TypeError, AttributeError):
+        return False
+    return True
+
+
 def _extract_user_id(payload: Optional[dict]) -> Optional[str]:
     if not payload:
         return None
@@ -231,6 +249,15 @@ class WorkspaceContextMiddleware(BaseHTTPMiddleware):
                 content={"detail": "Not authenticated"},
             )
 
+        # Workspace no UUID o header y ruta que apuntan a workspaces distintos: 403 (fail-closed).
+        header_ws = (request.headers.get("x-workspace-id") or "").strip()
+        path_ws = _workspace_from_path(request)
+        if (header_ws and path_ws and header_ws.lower() != path_ws.lower()) or not _is_uuid(workspace_id):
+            return JSONResponse(
+                status_code=status.HTTP_403_FORBIDDEN,
+                content={"detail": "Not a member of workspace"},
+            )
+
         session_factory = _resolve_callable(
             "async_session", _imported_async_session, _db_session_mod
         )
@@ -240,14 +267,14 @@ class WorkspaceContextMiddleware(BaseHTTPMiddleware):
         call_next_executed = False
         try:
             async with session_factory() as session:
+                await _set_context(session, workspace_id)
+
                 member_ok = await _is_member(session, user_id, workspace_id)
                 if not member_ok:
                     return JSONResponse(
                         status_code=status.HTTP_403_FORBIDDEN,
                         content={"detail": "Not a member of workspace"},
                     )
-
-                await _set_context(session, workspace_id)
 
                 request.state.workspace_id = workspace_id
                 request.state.user_id = user_id
