@@ -45,6 +45,9 @@ class Settings(BaseSettings):
 
     # Vida maxima de una sesion de creacion (hipotesis del plan: 7 dias para temporales).
     CREATION_SESSION_TTL_HOURS: int = 168
+    # Limites de archivos temporales (hipotesis del plan, pregunta abierta #4 de la spec).
+    TEMP_FILE_MAX_BYTES: int = 20 * 1024 * 1024
+    TEMP_FILES_MAX_PER_SESSION: int = 20
 
     REDIS_URL: str = "redis://localhost:6379/0"
 

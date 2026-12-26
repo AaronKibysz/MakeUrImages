@@ -7,6 +7,8 @@ os.environ.setdefault("JWT_SECRET", "test-secret-key-at-least-32-characters-long
 
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from app.services.storage import StorageService
 
 
@@ -71,6 +73,39 @@ def test_injected_client_not_creating_boto():
         assert svc.client is mock_client
         factory.assert_not_called()
     assert svc.presign_upload("k") == "x"
+
+
+def test_head_object_exists_and_object_size():
+    svc, client = _make_service()
+    client.head_object.return_value = {"ContentLength": 123}
+    assert svc.exists("tmp/k.png") is True
+    assert svc.object_size("tmp/k.png") == 123
+    client.head_object.assert_called_with(Bucket="test-bucket", Key="tmp/k.png")
+
+
+def test_head_object_missing_returns_none_and_false():
+    from botocore.exceptions import ClientError
+
+    svc, client = _make_service()
+    client.head_object.side_effect = ClientError(
+        {"Error": {"Code": "404"}, "ResponseMetadata": {"HTTPStatusCode": 404}},
+        "HeadObject",
+    )
+    assert svc.head_object("missing.png") is None
+    assert svc.exists("missing.png") is False
+    assert svc.object_size("missing.png") is None
+
+
+def test_head_object_reraises_non_not_found_errors():
+    from botocore.exceptions import ClientError
+
+    svc, client = _make_service()
+    client.head_object.side_effect = ClientError(
+        {"Error": {"Code": "AccessDenied"}, "ResponseMetadata": {"HTTPStatusCode": 403}},
+        "HeadObject",
+    )
+    with pytest.raises(ClientError):
+        svc.exists("tmp/k.png")
 
 
 def test_aliases():

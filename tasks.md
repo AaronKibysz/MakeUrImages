@@ -56,6 +56,7 @@ Seguimiento macro del proyecto. Las tareas de desarrollo de cada funcionalidad v
 - [ ] T-012: lifecycle policy en R2. **Bloqueada por credenciales de Cloudflare.**
 - [x] T-013 (endpoints de sesión de creación) implementada y revisada (2026-12-25). Suite: 87 passed. Reservas abiertas en `MEMORY.md`.
 - [x] Corrección en el middleware de T-008 (orden de contexto RLS y membresía; validación de UUID; header y ruta distintos → 403). T-008 figuraba como completada pero tenía este defecto.
-- [ ] Siguiente: T-014 (archivos temporales). Tareas sin bloqueo: T-018, T-020 (stub), T-022 (interfaz), T-052.
+- [x] T-014 (endpoints de archivos temporales) implementada, revisada y verificada (2026-12-25). Suite: 123 passed. Reservas en `MEMORY.md`.
+- [ ] Siguiente: T-015 (cierre de sesión con borrado explícito de temporales en R2). Otras tareas sin bloqueo: T-016, T-018, T-020 (stub), T-022 (interfaz), T-052.
 
 Las especificaciones de desarrollo se crean una por una, con aprobación previa. Ver `docs/specs/README.md`.

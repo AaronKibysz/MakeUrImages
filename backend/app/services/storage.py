@@ -9,8 +9,17 @@ from __future__ import annotations
 from typing import Any, Optional
 
 import boto3
+from botocore.exceptions import ClientError
 
 from app.core.config import settings
+
+
+def is_not_found_error(exc: ClientError) -> bool:
+    """Devuelve True si el error de S3/R2 indica objeto inexistente."""
+    response = getattr(exc, "response", None) or {}
+    code = str((response.get("Error") or {}).get("Code", ""))
+    http_status = (response.get("ResponseMetadata") or {}).get("HTTPStatusCode")
+    return code in ("404", "NoSuchKey", "NotFound") or http_status == 404
 
 
 class StorageService:
@@ -94,6 +103,29 @@ class StorageService:
         return self.client.generate_presigned_url(
             "get_object", Params=params, ExpiresIn=expires_in
         )
+
+    # ------------------------------------------------------------------ #
+    # Metadatos / existencia
+    # ------------------------------------------------------------------ #
+    def head_object(self, key: str) -> Optional[dict[str, Any]]:
+        """Devuelve los metadatos del objeto o ``None`` si no existe en el bucket."""
+        try:
+            return self.client.head_object(Bucket=self.bucket_name, Key=key)
+        except ClientError as exc:
+            if is_not_found_error(exc):
+                return None
+            raise
+
+    def exists(self, key: str) -> bool:
+        return self.head_object(key) is not None
+
+    def object_size(self, key: str) -> Optional[int]:
+        """Tamano en bytes del objeto o ``None`` si no existe."""
+        head = self.head_object(key)
+        if head is None:
+            return None
+        size = head.get("ContentLength")
+        return int(size) if size is not None else None
 
     # ------------------------------------------------------------------ #
     # Delete
